@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sy2 Scratch Profile</title>
+<style>
+:root{
+  --blue:#4c97ff;--blue-dark:#3373cc;--green:#4caf50;--ink:#292d32;
+  --muted:#68727d;--line:#e5e9ee;--paper:#fff;--bg:#f3f6fa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 max(20px,calc((100% - 1040px)/2));gap:12px}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--blue);display:grid;place-items:center;color:white;font-weight:900;font-size:19px;box-shadow:0 3px 0 #3373cc}
+.brand{font-weight:850;font-size:18px;letter-spacing:-.3px}
+.brand small{display:block;font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1.2px}
+main{max-width:920px;margin:38px auto;padding:0 18px}
+.search-card,.profile-card,.info-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 22px #2538580a}
+.search-card{padding:24px;margin-bottom:22px}
+h1{font-size:23px;margin:0 0 7px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.search-row{display:flex;gap:10px}
+input{min-width:0;flex:1;height:48px;border:2px solid #dce3eb;border-radius:12px;padding:0 14px;font:inherit;outline:none}
+input:focus{border-color:var(--blue)}
+button{border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;padding:0 23px;font-size:15px;cursor:pointer;box-shadow:0 4px 0 var(--blue-dark)}
+button:hover{filter:brightness(1.04)}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 var(--blue-dark)}
+button:disabled{opacity:.6;cursor:wait}
+.note{font-size:12px;color:var(--muted);margin:13px 0 0;line-height:1.6}
+#message{display:none;margin:0 0 18px;padding:13px 15px;border-radius:12px;font-size:14px;line-height:1.6}
+#message.info{display:block;background:#eaf3ff;color:#245a9c}
+#message.error{display:block;background:#fff0ed;color:#a33a2b}
+.profile-card{overflow:hidden;display:none}
+.cover{height:125px;background:linear-gradient(120deg,#4c97ff,#69c7ff 55%,#9be6dc);position:relative}
+.cover:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,#ffffff70 0 5%,transparent 5.5%),radial-gradient(circle at 75% 85%,#ffffff55 0 8%,transparent 8.5%)}
+.profile-main{padding:0 28px 25px}
+.identity{display:flex;align-items:flex-end;gap:18px;margin-top:-52px;position:relative}
+.avatar{width:112px;height:112px;border-radius:22px;border:5px solid white;background:#e9f2ff;object-fit:cover;box-shadow:0 3px 12px #172b4d20}
+.name-area{padding-bottom:8px;min-width:0}
+.username{font-size:26px;font-weight:900;overflow-wrap:anywhere}
+.user-id{font-size:12px;color:var(--muted)}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.badge{font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px;background:#eaf3ff;color:#2868b2}
+.badge.team{background:#e9f8ed;color:#28783b}
+.bio-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:25px}
+.info-card{padding:17px 18px;box-shadow:none;border-radius:13px}
+.info-card h2{font-size:12px;color:var(--muted);margin:0 0 8px;letter-spacing:.5px}
+.info-card p{font-size:14px;line-height:1.65;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.linkbtn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:11px;background:#edf4ff;color:#2868b2;text-decoration:none;font-weight:800;font-size:13px}
+.footer{text-align:center;color:#8a949f;font-size:11px;margin:26px 0 35px}
+@media(max-width:600px){
+ main{margin:22px auto}.search-card{padding:19px}.search-row{flex-direction:column}
+ button{height:46px}.profile-main{padding:0 17px 20px}.identity{gap:12px}
+ .avatar{width:88px;height:88px;border-radius:18px}.username{font-size:21px}
+ .bio-grid{grid-template-columns:1fr}.cover{height:105px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">s2</div>
+  <div class="brand">sy2 Scratch Profile<small>SCRATCH USER LOOKUP</small></div>
+</header>
+
+<main>
+  <section class="search-card">
+    <h1>Scratchプロフィール検索</h1>
+    <p class="sub">Scratchのユーザー名を入力してプロフィールを表示</p>
+    <form class="search-row" id="searchForm">
+      <input id="username" type="text" placeholder="例：20s03554a" autocomplete="off" spellcheck="false" maxlength="30" required>
+      <button id="searchButton" type="submit">検索する</button>
+    </form>
+    <p class="note">Scratch公式の公開プロフィール情報を読み込む。パスワードなどのログイン情報は入力しないでね。</p>
+  </section>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <section class="profile-card" id="profile">
+    <div class="cover"></div>
+    <div class="profile-main">
+      <div class="identity">
+        <img class="avatar" id="avatar" alt="プロフィールアイコン">
+        <div class="name-area">
+          <div class="username" id="displayName">---</div>
+          <div class="user-id" id="userId"></div>
+          <div class="badges" id="badges"></div>
+        </div>
+      </div>
+      <div class="bio-grid">
+        <article class="info-card">
+          <h2>ABOUT ME / 自己紹介</h2>
+          <p id="bio">---</p>
+        </article>
+        <article class="info-card">
+          <h2>WHAT I'M WORKING ON / 今やっていること</h2>
+          <p id="status">---</p>
+        </article>
+        <article class="info-card">
+          <h2>SCRATCH ACCOUNT / 登録日</h2>
+          <p id="joined">---</p>
+        </article>
+        <article class="info-card">
+          <h2>PROFILE / ユーザー名</h2>
+          <p id="profileName">---</p>
+        </article>
+      </div>
+      <div class="profile-actions">
+        <a class="linkbtn" id="scratchLink" target="_blank" rel="noopener noreferrer">Scratch公式プロフィールを開く ↗</a>
+      </div>
+    </div>
+  </section>
+  <div class="footer">sy2 Scratch Profile · Scratch is a project of the Scratch Foundation.</div>
+</main>
+
+<script>
+const form = document.getElementById("searchForm");
+const input = document.getElementById("username");
+const button = document.getElementById("searchButton");
+const message = document.getElementById("message");
+const profile = document.getElementById("profile");
+
+function showMessage(text, type="info") {
+  message.textContent = text;
+  message.className = type;
+}
+function clearMessage() {
+  message.textContent = "";
+  message.className = "";
+}
+function safeText(value) {
+  if (typeof value !== "string") return "未設定";
+  const cleaned = value.trim();
+  return cleaned || "未設定";
+}
+function formatDate(value) {
+  if (!value) return "不明";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "不明";
+  return new Intl.DateTimeFormat("ja-JP", {
+    year:"numeric", month:"long", day:"numeric", timeZone:"UTC"
+  }).format(date);
+}
+function renderUser(user) {
+  const p = user.profile || {};
+  const images = user.images || {};
+  document.getElementById("avatar").src =
+    images["90x90"] || images["60x60"] || "https://scratch.mit.edu/images/default-avatar.png";
+  document.getElementById("displayName").textContent = user.username || "不明";
+  document.getElementById("userId").textContent = "ユーザーID: " + (user.id ?? "不明");
+  document.getElementById("bio").textContent = safeText(p.bio);
+  document.getElementById("status").textContent = safeText(p.status);
+  document.getElementById("joined").textContent = formatDate(user.history?.joined);
+  document.getElementById("profileName").textContent = user.username || "不明";
+
+  const badges = document.getElementById("badges");
+  badges.replaceChildren();
+  const publicBadge = document.createElement("span");
+  publicBadge.className = "badge";
+  publicBadge.textContent = "Scratchユーザー";
+  badges.append(publicBadge);
+  if (user.scratchteam) {
+    const teamBadge = document.createElement("span");
+    teamBadge.className = "badge team";
+    teamBadge.textContent = "Scratch Team";
+    badges.append(teamBadge);
+  }
+  document.getElementById("scratchLink").href =
+    "https://scratch.mit.edu/users/" + encodeURIComponent(user.username) + "/";
+  profile.style.display = "block";
+}
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const username = input.value.trim();
+  if (!username) return;
+  if (!/^[A-Za-z0-9_-]{1,30}$/.test(username)) {
+    profile.style.display = "none";
+    showMessage("ユーザー名の形式を確認してね。英数字・_・- が使えるよ。", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "検索中…";
+  profile.style.display = "none";
+  showMessage("Scratch公式APIに接続中…");
+  try {
+    const endpoint = "https://api.scratch.mit.edu/users/" + encodeURIComponent(username);
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+    if (response.status === 404) throw new Error("NOT_FOUND");
+    if (response.status === 403) throw new Error("FORBIDDEN");
+    if (response.status === 429) throw new Error("RATE_LIMIT");
+    if (!response.ok) throw new Error("HTTP_" + response.status);
+
+    const user = await response.json();
+    if (!user || !user.username) throw new Error("BAD_DATA");
+    renderUser(user);
+    clearMessage();
+  } catch (error) {
+    profile.style.display = "none";
+    if (error.message === "NOT_FOUND") {
+      showMessage("そのユーザーは見つからなかった。ユーザー名を確認してね。", "error");
+    } else if (error.message === "FORBIDDEN") {
+      showMessage("Scratch側からアクセスが拒否された（403）。時間をおいて試してみてね。", "error");
+    } else if (error.message === "RATE_LIMIT") {
+      showMessage("アクセスが多すぎるみたい（429）。少し待ってから試してね。", "error");
+    } else if (error.message === "BAD_DATA") {
+      showMessage("Scratch APIから予想外のデータが返ってきた。", "error");
+    } else if (error.name === "TypeError") {
+      showMessage("ブラウザからScratch APIに接続できなかった。CORSなどの通信制限の可能性があるよ。このHTMLだけでは回避できないため、確実に動かすには安全な中継サーバーが必要。", "error");
+    } else {
+      showMessage("読み込みに失敗した: " + error.message, "error");
+    }
+  } finally {
+    button.disabled = false;
+    button.textContent = "検索する";
+  }
+});
+
+// 自分のScratchアカウント名を初期入力
+input.value = "20s03554a";
+</script>
+</body>
+</html>
