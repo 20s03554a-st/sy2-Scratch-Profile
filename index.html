@@ -89,22 +89,10 @@ button:disabled{opacity:.6;cursor:wait}
         </div>
       </div>
       <div class="bio-grid">
-        <article class="info-card">
-          <h2>ABOUT ME / 自己紹介</h2>
-          <p id="bio">---</p>
-        </article>
-        <article class="info-card">
-          <h2>WHAT I'M WORKING ON / 今やっていること</h2>
-          <p id="status">---</p>
-        </article>
-        <article class="info-card">
-          <h2>SCRATCH ACCOUNT / 登録日</h2>
-          <p id="joined">---</p>
-        </article>
-        <article class="info-card">
-          <h2>PROFILE / ユーザー名</h2>
-          <p id="profileName">---</p>
-        </article>
+        <article class="info-card"><h2>ABOUT ME / 自己紹介</h2><p id="bio">---</p></article>
+        <article class="info-card"><h2>WHAT I'M WORKING ON / 今やっていること</h2><p id="status">---</p></article>
+        <article class="info-card"><h2>SCRATCH ACCOUNT / 登録日</h2><p id="joined">---</p></article>
+        <article class="info-card"><h2>PROFILE / ユーザー名</h2><p id="profileName">---</p></article>
       </div>
       <div class="profile-actions">
         <a class="linkbtn" id="scratchLink" target="_blank" rel="noopener noreferrer">Scratch公式プロフィールを開く ↗</a>
@@ -115,6 +103,8 @@ button:disabled{opacity:.6;cursor:wait}
 </main>
 
 <script>
+const WORKER_URL = "https://sy2-scratch-profile.syoga-jp-d13.workers.dev";
+
 const form = document.getElementById("searchForm");
 const input = document.getElementById("username");
 const button = document.getElementById("searchButton");
@@ -170,10 +160,12 @@ function renderUser(user) {
     "https://scratch.mit.edu/users/" + encodeURIComponent(user.username) + "/";
   profile.style.display = "block";
 }
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const username = input.value.trim();
   if (!username) return;
+
   if (!/^[A-Za-z0-9_-]{1,30}$/.test(username)) {
     profile.style.display = "none";
     showMessage("ユーザー名の形式を確認してね。英数字・_・- が使えるよ。", "error");
@@ -184,13 +176,15 @@ form.addEventListener("submit", async (event) => {
   button.textContent = "検索中…";
   profile.style.display = "none";
   showMessage("Scratch公式APIに接続中…");
+
   try {
-    const endpoint = "https://api.scratch.mit.edu/users/" + encodeURIComponent(username);
+    const endpoint = WORKER_URL + "/?username=" + encodeURIComponent(username);
     const response = await fetch(endpoint, {
       method: "GET",
       headers: { "Accept": "application/json" },
       cache: "no-store"
     });
+
     if (response.status === 404) throw new Error("NOT_FOUND");
     if (response.status === 403) throw new Error("FORBIDDEN");
     if (response.status === 429) throw new Error("RATE_LIMIT");
@@ -198,6 +192,7 @@ form.addEventListener("submit", async (event) => {
 
     const user = await response.json();
     if (!user || !user.username) throw new Error("BAD_DATA");
+
     renderUser(user);
     clearMessage();
   } catch (error) {
@@ -211,7 +206,7 @@ form.addEventListener("submit", async (event) => {
     } else if (error.message === "BAD_DATA") {
       showMessage("Scratch APIから予想外のデータが返ってきた。", "error");
     } else if (error.name === "TypeError") {
-      showMessage("ブラウザからScratch APIに接続できなかった。CORSなどの通信制限の可能性があるよ。このHTMLだけでは回避できないため、確実に動かすには安全な中継サーバーが必要。", "error");
+      showMessage("Cloudflare Workerに接続できなかった。WorkerのURL・公開状態・CORS設定を確認してね。", "error");
     } else {
       showMessage("読み込みに失敗した: " + error.message, "error");
     }
@@ -221,7 +216,6 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-// 自分のScratchアカウント名を初期入力
 input.value = "20s03554a";
 </script>
 </body>
